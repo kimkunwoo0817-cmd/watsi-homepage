@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관리인 — 나만 보는 잠금 수첩 받기 | WATSI</title>
+<meta name="description" content="관리인(CrewNote) 받기 — 갤럭시는 구글 플레이, 아이폰은 앱스토어로 이어집니다.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05080d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WATSI">
+<meta property="og:title" content="관리인 — 나만 보는 잠금 수첩">
+<meta property="og:description" content="내가 챙기는 사람들의 기록을 내 폰 안에만. 구글 플레이 · 앱스토어">
+<meta property="og:url" content="https://watsi.co.kr/crewnote/">
+<meta property="og:image" content="https://watsi.co.kr/assets/gwan-icon.png">
+<link rel="icon" href="/assets/gwan-icon.png">
+<style>
+  :root{--bg:#05080d;--ink:#eef4f2;--ink-dim:rgba(238,244,242,.6);--line:rgba(238,244,242,.14);--amber:#ffb454;--teal:#4dd6c1}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);color:var(--ink);padding:32px 22px;line-height:1.6;word-break:keep-all;
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{width:100%;max-width:380px;text-align:center}
+  .icon{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 22px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .sub{margin-top:6px;color:var(--ink-dim);font-size:15px}
+  .going{margin-top:22px;min-height:24px;color:var(--teal);font-size:14px}
+  .btns{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+  .btn{
+    display:block;padding:16px 18px;border-radius:14px;text-decoration:none;
+    font-size:16px;font-weight:700;color:var(--ink);border:1px solid var(--line);background:rgba(238,244,242,.04);
+  }
+  .btn small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--ink-dim)}
+  .btn:hover,.btn:focus-visible{border-color:var(--amber);outline:none}
+  .btn.pick{border-color:var(--amber);background:rgba(255,180,84,.1)}
+  .home{display:inline-block;margin-top:30px;color:var(--ink-dim);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .home:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/assets/gwan-icon.png" alt="" width="96" height="96">
+  <h1 id="t-name">관리인</h1>
+  <p class="sub" id="t-sub">나만 보는 잠금 수첩</p>
+  <p class="going" id="going" aria-live="polite"></p>
+  <div class="btns">
+    <a class="btn" id="b-play" href="https://play.google.com/store/apps/details?id=com.watsi.gwanriin"><span id="t-play">구글 플레이에서 받기</span><small id="t-play-s">갤럭시 · 안드로이드</small></a>
+    <a class="btn" id="b-apple" href="https://apps.apple.com/app/id6802448624"><span id="t-apple">앱스토어에서 받기</span><small id="t-apple-s">아이폰</small></a>
+  </div>
+  <a class="home" id="t-home" href="https://watsi.co.kr/">왓시가 만든 앱입니다 · watsi.co.kr</a>
+</main>
+<script>
+/* 폰 종류를 보고 맞는 상점으로 보낸다. 서버 없음 · 아무것도 모으지 않음.
+   어느 쪽인지 모르면(PC 등) 두 단추를 그대로 보여 준다.
+   주소 끝에 ?ct=이름 을 붙이면 애플 쪽만 캠페인 링크로 바뀐다(예: /crewnote/?ct=shorts). */
+(function () {
+  var PLAY = "https://play.google.com/store/apps/details?id=com.watsi.gwanriin";
+  var APPLE = "https://apps.apple.com/app/id6802448624";
+  var APPLE_CAMPAIGN = "https://apps.apple.com/app/apple-store/id6802448624"; /* 애플 캠페인 링크 생성기가 준 모양 그대로 */
+  var APPLE_PT = "129310538";
+
+  function pick(ua, platform, touch) {
+    ua = ua || "";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+    if (platform === "MacIntel" && touch > 1) return "ios"; /* 아이패드가 맥이라고 말할 때 */
+    return "pc";
+  }
+  function appleUrl(search) {
+    var m = /[?&]ct=([A-Za-z0-9_-]{1,30})(?:&|$)/.exec(search || "");
+    return m ? APPLE_CAMPAIGN + "?pt=" + APPLE_PT + "&ct=" + m[1] + "&mt=8" : APPLE;
+  }
+  window.__pick = pick;
+  window.__appleUrl = appleUrl;
+
+  var apple = appleUrl(location.search);
+  document.getElementById("b-apple").href = apple;
+
+  var lang = (navigator.language || "ko").toLowerCase();
+  var ko = lang.indexOf("ko") === 0;
+  if (!ko) {
+    document.documentElement.lang = "en";
+    document.title = "Get CrewNote – Private People Log | WATSI";
+    document.getElementById("t-name").textContent = "CrewNote";
+    document.getElementById("t-sub").textContent = "Private People Log — a locked notebook only you see";
+    document.getElementById("t-play").textContent = "Get it on Google Play";
+    document.getElementById("t-play-s").textContent = "Android";
+    document.getElementById("t-apple").textContent = "Download on the App Store";
+    document.getElementById("t-apple-s").textContent = "iPhone";
+    document.getElementById("t-home").textContent = "Made by WATSI · watsi.co.kr";
+  }
+
+  var kind = pick(navigator.userAgent, navigator.platform, navigator.maxTouchPoints || 0);
+  var going = document.getElementById("going");
+  if (kind === "android") {
+    document.getElementById("b-play").className = "btn pick";
+    going.textContent = ko ? "구글 플레이로 이동합니다…" : "Opening Google Play…";
+    location.replace(PLAY);
+  } else if (kind === "ios") {
+    document.getElementById("b-apple").className = "btn pick";
+    going.textContent = ko ? "앱스토어로 이동합니다…" : "Opening the App Store…";
+    location.replace(apple);
+  }
+})();
+</script>
+</body>
+</html>
